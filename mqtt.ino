@@ -17,14 +17,23 @@ void initMqtt() {
   mqttClient.loopStart();
 }
 
+#if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(5, 0, 0)
 esp_err_t handleMQTT(esp_mqtt_event_handle_t event)
 {
   Serial.println("MQTT event");
   mqttClient.onEventCallback(event);
   return ESP_OK;
 }
+#else  // IDF CHECK
+void handleMQTT(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data)
+{
+  Serial.println("MQTT event");
+  auto *event = static_cast<esp_mqtt_event_handle_t>(event_data);
+  mqttClient.onEventCallback(event);
+}
+#endif // // IDF CHECK
 
-void onConnectionEstablishedCallback(esp_mqtt_client_handle_t client)
+void onMqttConnect(esp_mqtt_client_handle_t client)
 {
   Serial.println("MQTT connected");
 }
@@ -72,7 +81,7 @@ void registerInverter(uint32_t serial) {
   Serial.println(topic);
   Serial.println(strPayload);
 
-  mqttClient.publish(topic, strPayload, 0, false);
+  mqttClient.publish(topic, strPayload.c_str(), 0, false);
 
 
 
@@ -91,7 +100,7 @@ void registerInverter(uint32_t serial) {
   Serial.println(topic);
   Serial.println(strPayload);
 
-  mqttClient.publish(topic, strPayload, 0, false);
+  mqttClient.publish(topic, strPayload.c_str(), 0, false);
 
 
 
@@ -110,7 +119,7 @@ void registerInverter(uint32_t serial) {
   Serial.println(topic);
   Serial.println(strPayload);
 
-  mqttClient.publish(topic, strPayload, 0, false);
+  mqttClient.publish(topic, strPayload.c_str(), 0, false);
 
 
 
@@ -129,7 +138,7 @@ void registerInverter(uint32_t serial) {
   Serial.println(topic);
   Serial.println(strPayload);
 
-  mqttClient.publish(topic, strPayload, 0, false);
+  mqttClient.publish(topic, strPayload.c_str(), 0, false);
 
 }
 
@@ -154,5 +163,5 @@ void publishData(uint32_t serial, NepData *data) {
   Serial.println(topicState);
   Serial.println(strPayload);
 
-  mqttClient.publish(topicState, strPayload, 0, false);
+  mqttClient.publish(topicState.c_str(), strPayload.c_str(), 0, false);
 }
