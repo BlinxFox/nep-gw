@@ -2,15 +2,18 @@
 
 #include<WiFi.h>
 #include<ArduinoJson.h>
+#include<string>
 
 // const char *mqttServer = "mqtt://192.168.0.100:1883";
 const char *topicDiscover = "homeassistant/sensor/nep-gw_%s/inverter_%08X_%s/config";
 const char *topicPublish = "nep-gw_%s/inverter_%08X/state";
+const char *haStatus = "homeassistant/status";
 
 ESP32MQTTClient mqttClient;
 
 void initMqtt() {
   mqttClient.enableDebuggingMessages();
+  mqttClient.setAutoReconnect(true);
   mqttClient.setURI(mqttServer);
   mqttClient.enableLastWillMessage("lwt", "I am going offline");
   mqttClient.setKeepAlive(30);
@@ -33,9 +36,20 @@ void handleMQTT(void *handler_args, esp_event_base_t base, int32_t event_id, voi
 }
 #endif // // IDF CHECK
 
+void handleHaStatus(const std::string &payload){
+  if(payload == std::string("online")){
+    Serial.println("HA Online");
+    registerAll();
+  }
+}
+
 void onMqttConnect(esp_mqtt_client_handle_t client)
 {
   Serial.println("MQTT connected");
+  registerAll();
+
+  mqttClient.subscribe(haStatus, [=](const std::string &payload)
+    { handleHaStatus(payload);});
 }
 
 void registerInverter(uint32_t serial) {
@@ -140,6 +154,42 @@ void registerInverter(uint32_t serial) {
 
   mqttClient.publish(topic, strPayload.c_str(), 0, false);
 
+
+  snprintf(topic, sizeof(topic), topicDiscover, macStr, serial, "freq");
+
+  payload["name"] = deviceName + ".freq";
+  payload["state_topic"] = topicState;
+  payload["state_class"] = "measurement";
+  payload["device_class"] = "frequency";
+  payload["unit_of_measurement"] = "Hz";
+  payload["value_template"] = "{{ value_json.frequencyAc }}";
+  payload["unique_id"] = deviceName + "_freq";
+
+  serializeJson(payload, strPayload);
+
+  Serial.println(topic);
+  Serial.println(strPayload);
+
+  mqttClient.publish(topic, strPayload.c_str(), 0, false);
+
+
+  snprintf(topic, sizeof(topic), topicDiscover, macStr, serial, "voltageAC");
+
+  payload["name"] = deviceName + ".voltageAC";
+  payload["state_topic"] = topicState;
+  payload["state_class"] = "measurement";
+  payload["device_class"] = "voltage";
+  payload["unit_of_measurement"] = "V";
+  payload["value_template"] = "{{ value_json.voltageAC }}";
+  payload["unique_id"] = deviceName + "_voltageAC";
+
+  serializeJson(payload, strPayload);
+
+  Serial.println(topic);
+  Serial.println(strPayload);
+
+  mqttClient.publish(topic, strPayload.c_str(), 0, false);
+
 }
 
 void publishData(uint32_t serial, NepData *data) {
@@ -156,6 +206,8 @@ void publishData(uint32_t serial, NepData *data) {
   payload["temperature"] = data->temperature;
   payload["voltageDC"] = data->voltageDC;
   payload["currentPower"] = data->currentPower;
+  payload["frequencyAc"] = data->freqAC;
+  payload["voltageAC"] = data->voltageAC;
 
   String strPayload;
   serializeJson(payload, strPayload);

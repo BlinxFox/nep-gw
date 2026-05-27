@@ -141,6 +141,12 @@ void printNep(NepData *data) {
 
   Serial.print("temperature ");
   Serial.println(data->temperature);
+
+  Serial.print("Frequency ");
+  Serial.println(data->freqAC);
+
+  Serial.print("voltageAC ");
+  Serial.println(data->voltageAC);
 }
 
 void forwardData(NepItem &item) {
@@ -189,4 +195,14 @@ void forwardData(NepItem &item) {
     }
   }
   publishData(serial, &data);
+}
+
+void registerAll() {
+  for (int x = 0; x < numInverters; x++) {
+    if (inverters[x] != 0) {
+      auto serial = inverters[x];
+      registerInverter(serial);
+      break;
+    }
+  }
 }

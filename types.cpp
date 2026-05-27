@@ -9,4 +9,6 @@ void decodeNepFrame(NepFrame* frame, NepData* data) {
   data->voltageDC = le16dec(&frame->voltageDC) / 200.0;
   data->temperature = le16dec(&frame->temperature) / tempA + tempB;
   data->energy = le16dec(&frame->energy) / 4.53;
+  data->freqAC = le16dec(&frame->freqAC) / 256.0;
+  data->voltageAC = le16dec(&frame->voltageAC) / 17.45;
 }

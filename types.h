@@ -10,12 +10,13 @@ struct __attribute__((__packed__)) NepFrame {
   char unknown2[2];
   uint16_t currentPower1; // div 78.6
   uint16_t voltageDC; // div 200
-  char unknown3[2];
+  uint16_t voltageAC; // div 17.45
   uint16_t currentPower2; // div 40
-  char unknown4[2];
+  uint16_t freqAC; // div 256
   uint16_t temperature; // div 158 // y = A * x + b  --- A = 1/72, B = -32
   uint16_t energy; // div 4.53  since start
-  char unknown5[6];
+  uint16_t version;
+  char unknown3[4];
 };
 
 struct NepItem {
@@ -27,8 +28,10 @@ struct NepData {
   char serial[9];
   float currentPower;
   float voltageDC;
+  float voltageAC;
   float temperature;
   float energy;
+  float freqAC;
 };
 
 constexpr auto tempY1 = 15.0;
