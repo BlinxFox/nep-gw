@@ -147,6 +147,10 @@ void printNep(NepData *data) {
 
   Serial.print("voltageAC ");
   Serial.println(data->voltageAC);
+
+  Serial.print("frameOk ");
+  Serial.println(data->checksumOk);
+
 }
 
 void forwardData(NepItem &item) {

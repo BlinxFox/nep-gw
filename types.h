@@ -16,7 +16,9 @@ struct __attribute__((__packed__)) NepFrame {
   uint16_t temperature; // div 158 // y = A * x + b  --- A = 1/72, B = -32
   uint16_t energy; // div 4.53  since start
   uint16_t version;
-  char unknown3[4];
+  char unknown3[2];
+  uint8_t checkSum; // Sum of frame data rawFrame[1:42]
+  uint8_t checkXor; // Xor of frame data rawFrame[1:42]
 };
 
 struct NepItem {
@@ -32,6 +34,7 @@ struct NepData {
   float temperature;
   float energy;
   float freqAC;
+  bool  checksumOk;
 };
 
 constexpr auto tempY1 = 15.0;

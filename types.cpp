@@ -11,4 +11,13 @@ void decodeNepFrame(NepFrame* frame, NepData* data) {
   data->energy = le16dec(&frame->energy) / 4.53;
   data->freqAC = le16dec(&frame->freqAC) / 256.0;
   data->voltageAC = le16dec(&frame->voltageAC) / 17.45;
+
+  uint8_t checkSum = 0;
+  uint8_t checkXor = 0;
+  uint8_t* rawFrame = (uint8_t*)frame;
+  for (int x = 1; x < sizeof(NepFrame) - 2; x++) {
+    checkSum += rawFrame[x];
+    checkXor ^= rawFrame[x];
+  }
+  data->checksumOk = checkSum == frame->checkSum && checkXor == frame->checkXor;
 }
