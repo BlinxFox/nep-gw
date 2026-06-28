@@ -37,11 +37,11 @@ struct NepData {
   bool  checksumOk;
 };
 
-constexpr auto tempY1 = 15.0;
-constexpr auto tempX1 = 3359;
+constexpr auto tempY1 = -48.0;
+constexpr auto tempX1 = 100;
 
-constexpr auto tempY2 = 26.4;
-constexpr auto tempX2 = 0x0edf;
+constexpr auto tempY2 = 33.0;
+constexpr auto tempX2 = 0x1000;
 
 constexpr auto tempA = (tempX1 - tempX2) / (tempY1 - tempY2);
 constexpr auto tempB = tempY2 - tempX2 / tempA;
